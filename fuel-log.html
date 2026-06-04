@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fuel Log">
+<title>Fuel Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0c0c0c;
+    --dark: #141414;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --orange: #ff6b1a;
+    --orange-dim: rgba(255,107,26,0.2);
+    --text: #efefef;
+    --muted: #777;
+    --green: #4cba6e;
+    --blue: #5bb8f5;
+    --yellow: #f0c040;
+    --red: #e05555;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 32px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header {
+    background: #111;
+    padding: 52px 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+  }
+  .header-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .app-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .header-right { text-align: right; }
+  .bw-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 2px; }
+  .bw-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--orange);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .bw-unit { font-size: 14px; color: var(--muted); }
+  .bw-sub { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+
+  /* PROGRESS STRIP */
+  .progress-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0 14px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .strip-pct { color: var(--orange); font-weight: 600; }
+
+  /* MACRO SUMMARY */
+  .macro-summary {
+    background: var(--card);
+    border-radius: 16px;
+    margin: 14px 16px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .macro-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+  .macro-col { }
+  .macro-col-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .macro-col-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .macro-col-val .slash { font-size: 13px; color: var(--muted); }
+  .macro-col-val .goal { font-size: 13px; color: var(--muted); }
+  .c-orange { color: var(--orange); }
+  .c-green { color: var(--green); }
+  .c-yellow { color: var(--yellow); }
+  .c-red { color: var(--red); }
+
+  /* PROGRESS BARS */
+  .bars { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .bar-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    max-width: 100%;
+  }
+  .bar-fill.orange { background: var(--orange); }
+  .bar-fill.green { background: var(--green); }
+  .bar-fill.yellow { background: var(--yellow); }
+  .bar-fill.red { background: var(--red); }
+
+  /* WATER */
+  .water-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .water-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .water-icon { font-size: 20px; }
+  .water-text {
+    font-size: 13px;
+    color: var(--blue);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .water-btns { display: flex; gap: 8px; }
+  .water-btn {
+    width: 36px; height: 36px;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .water-btn:active { background: var(--border); }
+  .water-bar-row {
+    display: flex;
+    gap: 3px;
+    margin-top: 10px;
+  }
+  .water-seg {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .water-seg.filled { background: var(--blue); }
+
+  /* DATE NAV */
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 4px;
+  }
+  .date-nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 10px;
+  }
+  .date-nav-btn:active { color: var(--orange); }
+  .date-nav-label {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .date-nav-today {
+    font-size: 10px;
+    color: var(--orange);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  /* MEAL CARDS */
+  .meals-list { padding: 4px 16px 20px; }
+  .meal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .meal-card.done { border-color: var(--green); }
+
+  .meal-card-header {
+    display: flex;
+    align-items: center;
+    padding: 14px 14px 10px;
+    gap: 12px;
+  }
+  .meal-emoji { font-size: 30px; line-height: 1; }
+  .meal-info { flex: 1; }
+  .meal-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .meal-macros {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meal-macros .mcal { color: var(--orange); font-weight: 600; margin-right: 8px; }
+  .meal-macros .mpro { color: var(--green); font-weight: 600; margin-right: 8px; }
+  .meal-time {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-bottom: 6px;
+  }
+
+  /* CHECKBOX */
+  .meal-check {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .meal-check.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .meal-check.checked::after { content: '✓'; color: #000; font-weight: 700; font-size: 14px; }
+
+  .meal-foods {
+    padding: 0 14px 14px 56px;
+  }
+  .meal-food-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meal-food-item::before {
+    content: '';
+    width: 4px; height: 4px;
+    background: var(--border);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .meal-card.done .meal-food-item { color: #555; }
+  .meal-card.done .meal-title { color: #888; }
+  .done-stamp {
+    text-align: center;
+    padding: 6px 14px 12px;
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: none;
+  }
+  .meal-card.done .done-stamp { display: block; }
+
+  /* RESET BTN */
+  .reset-day {
+    display: flex;
+    justify-content: center;
+    margin: 0 16px 20px;
+  }
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 10px 24px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .reset-btn:active { border-color: var(--red); color: var(--red); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green);
+    color: #000;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 22px;
+    border-radius: 30px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-label">SGT. DONAVIS</div>
+      <div class="app-name">FUEL LOG</div>
+    </div>
+    <div class="header-right">
+      <div class="bw-label">Body Weight</div>
+      <div class="bw-val"><span id="bwDisplay">285</span><span class="bw-unit">lbs</span></div>
+      <div class="bw-sub" id="bwLost">0.0 LBS LOST</div>
+    </div>
+  </div>
+  <div class="progress-strip">
+    <span>285 START</span>
+    <span class="strip-pct" id="stripPct">0.0% TO GOAL</span>
+    <span>230 GOAL</span>
+  </div>
+</div>
+
+<!-- MACRO SUMMARY -->
+<div class="macro-summary">
+  <div class="macro-row">
+    <div class="macro-col">
+      <div class="macro-col-label">Cals</div>
+      <div class="macro-col-val c-orange">
+        <span id="totCals">0</span><span class="slash">/</span><span class="goal">2400</span>
+      </div>
+    </div>
+    <div class="macro-col">
+      <div class="macro-col-label">Protein</div>
+      <div class="macro-col-val c-green">
+        <span id="totPro">0</span><span class="slash">/</span><span class="goal">240</span>
+      </div>
+    </div>
+    <div class="macro-col">
+      <div class="macro-col-label">Carbs</div>
+      <div class="macro-col-val c-yellow">
+        <span id="totCarbs">0</span><span class="slash">/</span><span class="goal">200</span>
+      </div>
+    </div>
+    <div class="macro-col">
+      <div class="macro-col-label">Fat</div>
+      <div class="macro-col-val c-red">
+        <span id="totFat">0</span><span class="slash">/</span><span class="goal">65</span>
+      </div>
+    </div>
+  </div>
+  <div class="bars">
+    <div class="bar-track"><div class="bar-fill orange" id="barCals" style="width:0%"></div></div>
+    <div class="bar-track"><div class="bar-fill green" id="barPro" style="width:0%"></div></div>
+    <div class="bar-track"><div class="bar-fill yellow" id="barCarbs" style="width:0%"></div></div>
+    <div class="bar-track"><div class="bar-fill red" id="barFat" style="width:0%"></div></div>
+  </div>
+  <div class="water-row">
+    <div class="water-left">
+      <div class="water-icon">💧</div>
+      <div class="water-text">WATER <span id="waterVal">0</span>/16 CUPS</div>
+    </div>
+    <div class="water-btns">
+      <button class="water-btn" onclick="adjustWater(-1)">−</button>
+      <button class="water-btn" onclick="adjustWater(1)">+</button>
+    </div>
+  </div>
+  <div class="water-bar-row" id="waterSegs"></div>
+</div>
+
+<!-- DATE NAV -->
+<div class="date-nav">
+  <button class="date-nav-btn" onclick="changeDay(-1)">‹</button>
+  <div style="text-align:center">
+    <div class="date-nav-label" id="dateLabel"></div>
+  </div>
+  <button class="date-nav-btn" onclick="changeDay(1)">›</button>
+</div>
+
+<!-- MEALS -->
+<div class="meals-list" id="mealsList"></div>
+
+<div class="reset-day">
+  <button class="reset-btn" onclick="resetDay()">↺ Reset Today's Meals</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── MEAL PLAN ───────────────────────────────────────────────────────────────
+const MEAL_PLAN = [
+  {
+    id: 'm1',
+    emoji: '🌅',
+    title: 'Meal 1 — Pre-Workout',
+    time: '6–7am',
+    cals: 620, pro: 38, carbs: 58, fat: 18,
+    foods: [
+      '5 whole eggs, scrambled',
+      '¾ cup oats with cinnamon',
+      '1 banana',
+      'Black coffee (no sugar)'
+    ]
+  },
+  {
+    id: 'm2',
+    emoji: '⚡',
+    title: 'Meal 2 — Post-Workout',
+    time: '9–10am',
+    cals: 520, pro: 55, carbs: 48, fat: 10,
+    foods: [
+      '2 scoops whey protein in water',
+      '1 cup white rice (cooked)',
+      '1 tbsp peanut butter'
+    ]
+  },
+  {
+    id: 'm3',
+    emoji: '🍗',
+    title: 'Meal 3 — Lunch',
+    time: '12–1pm',
+    cals: 600, pro: 62, carbs: 52, fat: 14,
+    foods: [
+      '6 oz smoked turkey breast (or grilled chicken)',
+      '½ cup black beans',
+      '1 cup mixed veggies (roasted or steamed)',
+      '½ cup white rice or 1 medium sweet potato'
+    ]
+  },
+  {
+    id: 'm4',
+    emoji: '🍳',
+    title: 'Meal 4 — Afternoon',
+    time: '3–4pm',
+    cals: 350, pro: 42, carbs: 28, fat: 8,
+    foods: [
+      '1 cup cottage cheese (low-fat)',
+      '½ cup oatmeal (dry)',
+      '1 tbsp honey or handful of berries'
+    ]
+  },
+  {
+    id: 'm5',
+    emoji: '🌙',
+    title: 'Meal 5 — Dinner',
+    time: '6–7pm',
+    cals: 580, pro: 58, carbs: 42, fat: 16,
+    foods: [
+      '6 oz ground turkey (93% lean)',
+      '½ cup black beans',
+      '1 cup brown rice or whole grain pasta',
+      '1 cup veggies (broccoli, spinach, peppers)'
+    ]
+  }
+];
+
+const GOALS = { cals: 2400, pro: 240, carbs: 200, fat: 65 };
+const START_WEIGHT = 285;
+const GOAL_WEIGHT = 230;
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let viewDate = todayKey();
+let state = { days: {}, water: {}, weights: [] };
+
+function todayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function load() {
+  try {
+    const s = localStorage.getItem('fuellog_v3');
+    if (s) state = JSON.parse(s);
+  } catch(e) {}
+}
+function save() {
+  localStorage.setItem('fuellog_v3', JSON.stringify(state));
+}
+
+function getDayChecks(dateKey) {
+  if (!state.days[dateKey]) state.days[dateKey] = {};
+  return state.days[dateKey];
+}
+
+function getWater(dateKey) {
+  return state.water[dateKey] || 0;
+}
+
+// ─── BODY WEIGHT ──────────────────────────────────────────────────────────────
+function getLatestWeight() {
+  if (!state.weights || !state.weights.length) return START_WEIGHT;
+  return [...state.weights].sort((a,b) => a.date > b.date ? -1 : 1)[0].lbs;
+}
+
+function updateWeightDisplay() {
+  const lbs = getLatestWeight();
+  document.getElementById('bwDisplay').textContent = lbs;
+  const lost = Math.max(0, START_WEIGHT - lbs);
+  document.getElementById('bwLost').textContent = lost.toFixed(1) + ' LBS LOST';
+  const pct = ((lost / (START_WEIGHT - GOAL_WEIGHT)) * 100).toFixed(1);
+  document.getElementById('stripPct').textContent = pct + '% TO GOAL';
+}
+
+// ─── MACROS ───────────────────────────────────────────────────────────────────
+function calcTotals(dateKey) {
+  const checks = getDayChecks(dateKey);
+  let cals=0, pro=0, carbs=0, fat=0;
+  MEAL_PLAN.forEach(m => {
+    if (checks[m.id]) {
+      cals += m.cals; pro += m.pro; carbs += m.carbs; fat += m.fat;
+    }
+  });
+  return { cals, pro, carbs, fat };
+}
+
+function updateMacros() {
+  const t = calcTotals(viewDate);
+  document.getElementById('totCals').textContent = t.cals;
+  document.getElementById('totPro').textContent = t.pro;
+  document.getElementById('totCarbs').textContent = t.carbs;
+  document.getElementById('totFat').textContent = t.fat;
+
+  const pct = (val, goal) => Math.min(100, Math.round(val/goal*100));
+  document.getElementById('barCals').style.width = pct(t.cals, GOALS.cals) + '%';
+  document.getElementById('barPro').style.width = pct(t.pro, GOALS.pro) + '%';
+  document.getElementById('barCarbs').style.width = pct(t.carbs, GOALS.carbs) + '%';
+  document.getElementById('barFat').style.width = pct(t.fat, GOALS.fat) + '%';
+}
+
+// ─── WATER ────────────────────────────────────────────────────────────────────
+function renderWater() {
+  const cups = getWater(viewDate);
+  document.getElementById('waterVal').textContent = cups;
+  const segs = document.getElementById('waterSegs');
+  segs.innerHTML = '';
+  for (let i=0; i<16; i++) {
+    const s = document.createElement('div');
+    s.className = 'water-seg' + (i < cups ? ' filled' : '');
+    segs.appendChild(s);
+  }
+}
+
+function adjustWater(delta) {
+  const cur = getWater(viewDate);
+  const next = Math.max(0, Math.min(16, cur + delta));
+  state.water[viewDate] = next;
+  save();
+  renderWater();
+  if (next === 16) showToast('💧 Gallon complete! Beast mode.');
+}
+
+// ─── DATE NAV ─────────────────────────────────────────────────────────────────
+function changeDay(dir) {
+  const d = new Date(viewDate + 'T12:00:00');
+  d.setDate(d.getDate() + dir);
+  const today = todayKey();
+  const newKey = d.toISOString().split('T')[0];
+  if (newKey > today) return;
+  viewDate = newKey;
+  renderAll();
+}
+
+function updateDateLabel() {
+  const today = todayKey();
+  const d = new Date(viewDate + 'T12:00:00');
+  const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  document.getElementById('dateLabel').textContent = viewDate === today ? 'TODAY — ' + label : label;
+}
+
+// ─── MEALS ────────────────────────────────────────────────────────────────────
+function renderMeals() {
+  const checks = getDayChecks(viewDate);
+  const today = todayKey();
+  const isPast = viewDate < today;
+
+  const list = document.getElementById('mealsList');
+  list.innerHTML = '';
+
+  MEAL_PLAN.forEach(meal => {
+    const done = !!checks[meal.id];
+    const card = document.createElement('div');
+    card.className = 'meal-card' + (done ? ' done' : '');
+
+    card.innerHTML = `
+      <div class="meal-card-header">
+        <div class="meal-emoji">${meal.emoji}</div>
+        <div class="meal-info">
+          <div class="meal-title">${meal.title}</div>
+          <div class="meal-macros">
+            <span class="mcal">${meal.cals} cal</span>
+            <span class="mpro">${meal.pro}g pro</span>
+            <span>${meal.carbs}g carbs</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div class="meal-time">${meal.time}</div>
+          <div class="meal-check ${done ? 'checked' : ''}" onclick="toggleMeal('${meal.id}')"></div>
+        </div>
+      </div>
+      <div class="meal-foods">
+        ${meal.foods.map(f => `<div class="meal-food-item">${f}</div>`).join('')}
+      </div>
+      <div class="done-stamp">✓ MEAL COMPLETE</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function toggleMeal(mealId) {
+  const today = todayKey();
+  if (viewDate !== today) return; // only allow checking today
+  const checks = getDayChecks(viewDate);
+  checks[mealId] = !checks[mealId];
+  save();
+  renderMeals();
+  updateMacros();
+  const meal = MEAL_PLAN.find(m => m.id === mealId);
+  if (checks[mealId]) showToast('✓ ' + meal.title.split('—')[0].trim() + ' logged!');
+}
+
+function resetDay() {
+  if (viewDate !== todayKey()) return;
+  state.days[viewDate] = {};
+  save();
+  renderMeals();
+  updateMacros();
+  showToast('Day reset');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────────────────────────
+function renderAll() {
+  updateDateLabel();
+  updateMacros();
+  renderWater();
+  renderMeals();
+  updateWeightDisplay();
+}
+
+load();
+renderAll();
+</script>
+</body>
+</html>
